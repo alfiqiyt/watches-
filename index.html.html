@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>إدارة الساعات</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e9f0;--blue:#2563eb;--green:#16845b;--red:#d14343;--gold:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:28px}
+header{background:#111827;color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-2px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #17203308}
+.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{display:block;font-size:25px;margin-top:4px}
+nav{display:flex;gap:7px;overflow:auto;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 13px;font-weight:650}
+nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+h2{font-size:17px;margin:3px 0 12px}.muted{color:var(--muted);font-size:12px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.watchbox{border-radius:15px;padding:12px;color:white;min-width:0}.black{background:linear-gradient(145deg,#111827,#374151)}.blue{background:linear-gradient(145deg,#164e91,#2563eb)}.parked{background:linear-gradient(145deg,#5b376f,#8b5ca5);grid-column:1/-1}
+.boxhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.slot{border:1px solid #ffffff55;background:#ffffff18;border-radius:10px;min-height:62px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow:hidden;color:#fff;font:inherit}
+.slot.empty{background:#ffffff0b;border-style:dashed;color:#e2e8f0}.slot b{font-size:12px}.slot span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button.primary,.primary{background:var(--blue);color:#fff;border:0}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;font-weight:650}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.danger{color:var(--red);border-color:#f2caca}.btn.green{color:var(--green);border-color:#b9e3d1}
+.hidden{display:none!important}.section{margin-top:13px}.list{display:grid;gap:8px}.item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;justify-content:space-between;gap:8px;align-items:center}.item strong{display:block;font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.6}
+.amt-in{color:var(--green)}.amt-out{color:var(--red)}
+form{display:grid;gap:10px}label{font-size:12px;color:var(--muted);display:grid;gap:5px}input,select,textarea{width:100%;border:1px solid #d7dde7;border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.notice{border-radius:12px;background:#eff6ff;color:#1e40af;padding:11px;font-size:12px;line-height:1.7}.warn{background:#fff7ed;color:#9a3412}.good{background:#ecfdf5;color:#065f46}
+/* الحصالة (خزنة الأموال) */
+.vault{background:linear-gradient(145deg,#7a4d12,#c58b2d);border-radius:18px;padding:16px;color:#fff;margin-top:10px;box-shadow:0 4px 16px #b7791f33}
+.vaulthead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.vaulttag{background:#ffffff2e;border:1px solid #ffffff55;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600}
+.vaultbalance{display:flex;align-items:baseline;gap:7px;justify-content:center;margin:16px 0 3px}
+.vaultbalance strong{font-size:36px;font-weight:800;line-height:1}
+.vaultbalance span{font-size:15px;opacity:.92}
+.vaultsub{text-align:center;font-size:12px;color:#fdf0d8;margin-bottom:15px}
+.vaultactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.vbtn{border:1px solid #ffffff66;background:#ffffff1f;color:#fff;border-radius:12px;padding:12px 10px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.vbtn.add{background:#fff;color:#8a5a16;border-color:#fff}
+.vbtn.out{background:#00000026}
+.vaultfoot{margin-top:13px;text-align:center}
+.linkbtn{border:0;background:none;color:#fff;text-decoration:underline;font-size:12px;font-weight:650;padding:5px;cursor:pointer;font-family:inherit}
+.modal{position:fixed;inset:0;background:#0f172a99;display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}.dialog{background:#fff;border-radius:20px 20px 14px 14px;padding:17px;width:min(100%,520px);max-height:90vh;overflow:auto}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dialoghead h2{margin:0}.close{border:0;background:#eef2f7;border-radius:9px;padding:7px 11px;font-size:17px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px 8px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.modal{align-items:center}.boxes{gap:14px}.watchbox{padding:16px}.slots{gap:9px}.slot{min-height:72px}.vaultbalance strong{font-size:42px}}
+</style>
+</head>
+<body>
+<header><h1>⌚ إدارة الساعات</h1><p>سجّل كل ساعة في مكانها، وتابع البيع والجرد، واحفظ أموالك في الحصالة.</p></header>
+<main>
+ <section class="stats">
+  <div class="stat"><small>الساعات الموجودة</small><strong id="count">0 / 36</strong></div>
+  <div class="stat"><small>الأماكن الفارغة</small><strong id="empty">36</strong></div>
+  <div class="stat"><small>إجمالي المبيعات</small><strong id="sales">0</strong></div>
+  <div class="stat"><small>رصيد الحصالة</small><strong id="vaultStat">0</strong></div>
+  <div class="stat"><small>فرق آخر جرد</small><strong id="difference">—</strong></div>
+  <div class="stat"><small>عدد عمليات البيع</small><strong id="soldCount">0</strong></div>
+ </section>
+ <nav>
+  <button class="active" data-tab="home">العلب</button>
+  <button data-tab="inventory">كل الساعات</button>
+  <button data-tab="vault">الحصالة</button>
+  <button data-tab="audit">الجرد</button>
+  <button data-tab="history">سجل العمليات</button>
+ </nav>
+
+ <section id="home">
+  <div class="boxes">
+   <div class="watchbox black"><div class="boxhead"><span>العلبة السوداء</span><span id="blackCount">0/12</span></div><div class="slots" id="blackSlots"></div></div>
+   <div class="watchbox blue"><div class="boxhead"><span>العلبة الزرقاء</span><span id="blueCount">0/12</span></div><div class="slots" id="blueSlots"></div></div>
+   <div class="watchbox parked"><div class="boxhead"><span>الساعات المركونة</span><span id="parkedCount">0/12</span></div><div class="slots" id="parkedSlots"></div></div>
+  </div>
+
+  <div class="vault">
+   <div class="vaulthead"><span>🔒 حصالة الساعات</span><span class="vaulttag">خزنة أموال</span></div>
+   <div class="vaultbalance"><strong class="vaultBalanceVal">0</strong><span>جنيه</span></div>
+   <div class="vaultsub">الرصيد الحالي</div>
+   <div class="vaultactions">
+    <button class="vbtn add" onclick="openVaultForm('add')">＋ إضافة مبلغ</button>
+    <button class="vbtn out" onclick="openVaultForm('out')">－ سحب مبلغ</button>
+   </div>
+   <div class="vaultfoot"><button class="linkbtn" onclick="showTab('vault')">سجل الحركات المالية ↓</button></div>
+  </div>
+
+  <div class="actions"><button class="btn primary" onclick="openAdd()">＋ إضافة ساعة</button><button class="btn" onclick="showTab('audit')">تسجيل جرد فعلي</button></div>
+  <div class="notice">كل علبة تحتوي على 12 مكاناً. اضغط على مكان فارغ لإضافة ساعة، أو على ساعة موجودة لعرض بياناتها وبيعها أو نقلها.<br>أما الحصالة فهي خزنة أموال منفصلة: تُضيف إليها المبالغ يدوياً، ولا تُضاف إليها مبيعات الساعات تلقائياً.</div>
+ </section>
+
+ <section id="inventory" class="hidden section"><h2>كل الساعات الموجودة</h2><div class="list" id="inventoryList"></div></section>
+
+ <section id="vault" class="hidden section">
+  <h2>حصالة الساعات</h2>
+  <div class="vault">
+   <div class="vaulthead"><span>🔒 حصالة الساعات</span><span class="vaulttag">خزنة أموال</span></div>
+   <div class="vaultbalance"><strong class="vaultBalanceVal">0</strong><span>جنيه</span></div>
+   <div class="vaultsub">الرصيد الحالي</div>
+   <div class="vaultactions">
+    <button class="vbtn add" onclick="openVaultForm('add')">＋ إضافة مبلغ</button>
+    <button class="vbtn out" onclick="openVaultForm('out')">－ سحب مبلغ</button>
+   </div>
+  </div>
+  <h2 class="section">سجل الحركات المالية</h2>
+  <div id="vaultList" class="list"></div>
+ </section>
+
+ <section id="audit" class="hidden section">
+  <h2>الجرد الفعلي</h2>
+  <div class="notice">عدّ الساعات الموجودة فعلياً في كل قسم من الأقسام الثلاثة، ثم أدخل العدد. سيقارن البرنامج العدد الفعلي بالعدد المسجل، ويحتفظ بنتيجة كل جرد.<br>الحصالة لا تدخل في الجرد لأنها أموال لا ساعات.</div>
+  <form id="auditForm" class="panel" style="margin-top:10px">
+   <label>الساعات الموجودة فعلياً في العلبة السوداء<input id="actualBlack" type="number" min="0" max="12" value="0" required></label>
+   <label>الساعات الموجودة فعلياً في العلبة الزرقاء<input id="actualBlue" type="number" min="0" max="12" value="0" required></label>
+   <label>الساعات الموجودة فعلياً في الساعات المركونة<input id="actualParked" type="number" min="0" max="12" value="0" required></label>
+   <button class="btn primary" type="submit">مطابقة الجرد</button>
+  </form>
+  <div id="auditResult" class="section"></div>
+  <h2 class="section">سجل الجرد السابق</h2><div id="auditHistory" class="list"></div>
+ </section>
+
+ <section id="history" class="hidden section"><h2>سجل العمليات</h2><div class="list" id="historyList"></div></section>
+
+ <footer>بياناتك محفوظة على هذا المتصفح. استخدم «نسخة احتياطية» بانتظام لحماية سجلاتك.</footer>
+ <div class="actions"><button class="btn" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="btn" onclick="document.getElementById('importFile').click()">استعادة نسخة</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
+</main>
+<div id="modal" class="modal hidden"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">إضافة ساعة</h2><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<script>
+const KEY='watch_manager_ar_v1';
+const BOXES=['black','blue','parked'];
+const SLOTS=12;
+let state=load();
+
+function blank(){return {watches:[],sales:[],events:[],audits:[],vault:{balance:0,transactions:[]},nextId:1}}
+function load(){
+ let s;
+ try{s=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){s=blank()}
+ return migrate(s);
+}
+function migrate(s){
+ s=s||{};
+ if(!Array.isArray(s.watches))s.watches=[];
+ if(!Array.isArray(s.sales))s.sales=[];
+ if(!Array.isArray(s.events))s.events=[];
+ if(!Array.isArray(s.audits))s.audits=[];
+ if(typeof s.nextId!=='number')s.nextId=(Math.max(0,...s.watches.map(w=>Number(w.id)||0))+1);
+ if(!s.vault||typeof s.vault!=='object')s.vault={balance:0,transactions:[]};
+ if(typeof s.vault.balance!=='number')s.vault.balance=Number(s.vault.balance)||0;
+ if(!Array.isArray(s.vault.transactions))s.vault.transactions=[];
+ const legacy=s.watches.filter(w=>!BOXES.includes(w.box));
+ if(legacy.length){
+  for(const w of legacy){
+   let placed=false;
+   for(const b of ['parked','black','blue']){
+    for(let i=1;i<=SLOTS;i++){
+     if(!s.watches.some(x=>x.box===b&&Number(x.slot)===i)){w.box=b;w.slot=i;placed=true;break}
+    }
+    if(placed)break;
+   }
+   if(!placed){w.box='parked';w.slot=0}
+  }
+ }
+ return s;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function log(type,detail){state.events.unshift({type,detail,date:new Date().toISOString()})}
+function fmt(n){return Number(n||0).toLocaleString('ar-EG')}
+function money(n){return fmt(n)+' ج.م'}
+function boxLabel(box){return ({black:'العلبة السوداء',blue:'العلبة الزرقاء',parked:'الساعات المركونة'})[box]||'مكان غير محدد'}
+function slotName(box,slot){if(!BOXES.includes(box))return 'مكان غير محدد';return boxLabel(box)+(slot?' - مكان '+slot:' - بدون مكان')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function render(){
+ const counts={black:0,blue:0,parked:0};
+ state.watches.forEach(w=>{if(counts[w.box]!==undefined)counts[w.box]++});
+ const total=counts.black+counts.blue+counts.parked;
+ const cap=BOXES.length*SLOTS;
+
+ document.getElementById('count').textContent=total+' / '+cap;
+ document.getElementById('empty').textContent=cap-total;
+ document.getElementById('sales').textContent=money(state.sales.reduce((a,s)=>a+Number(s.price||0),0));
+ document.getElementById('soldCount').textContent=fmt(state.sales.length);
+ document.getElementById('difference').textContent=state.audits.length?fmt(state.audits[0].diff):'—';
+ document.getElementById('vaultStat').textContent=money(state.vault.balance);
+ document.querySelectorAll('.vaultBalanceVal').forEach(el=>el.textContent=fmt(state.vault.balance));
+
+ for(const box of BOXES)document.getElementById(box+'Count').textContent=counts[box]+'/'+SLOTS;
+ for(const box of BOXES){
+  const el=document.getElementById(box+'Slots');el.innerHTML='';
+  for(let i=1;i<=SLOTS;i++){
+   const w=state.watches.find(x=>x.box===box&&Number(x.slot)===i);
+   const d=document.createElement('button');
+   d.className='slot '+(w?'':'empty');
+   d.innerHTML=w?`<b>${i}. ${esc(w.name)}</b><span>${esc(w.model||'')}</span>`:`<b>${i}</b><span>فارغ</span>`;
+   d.onclick=()=>w?openWatch(w.id):openAdd(box,i);
+   el.appendChild(d);
+  }
+ }
+
+ const inv=document.getElementById('inventoryList');
+ inv.innerHTML=state.watches.length
+  ?state.watches.map(w=>`<div class="item"><div><strong>${esc(w.name)} ${w.model?'— '+esc(w.model):''}</strong><small>${slotName(w.box,w.slot)} · شراء: ${money(w.buy)}</small></div><button class="btn" onclick="openWatch(${w.id})">التفاصيل</button></div>`).join('')
+  :'<div class="muted">لا توجد ساعات مسجلة حتى الآن.</div>';
+
+ const vl=document.getElementById('vaultList');
+ vl.innerHTML=state.vault.transactions.length
+  ?state.vault.transactions.map(t=>{
+     const isAdd=t.type==='add';
+     return `<div class="item"><div><strong class="${isAdd?'amt-in':'amt-out'}">${isAdd?'+':'-'} ${money(t.amount)}</strong><small>${isAdd?'إيداع في الحصالة':'سحب من الحصالة'}${t.note?' · '+esc(t.note):''}<br>الرصيد بعد العملية: ${money(t.balance)}<br>${new Date(t.date).toLocaleString('ar-EG')}</small></div></div>`;
+    }).join('')
+  :'<div class="muted">لا توجد حركات مالية بعد.</div>';
+
+ document.getElementById('historyList').innerHTML=state.events.length
+  ?state.events.map(e=>`<div class="item"><div><strong>${esc(e.type)}</strong><small>${esc(e.detail)}<br>${new Date(e.date).toLocaleString('ar-EG')}</small></div></div>`).join('')
+  :'<div class="muted">لا توجد عمليات مسجلة.</div>';
+
+ document.getElementById('auditHistory').innerHTML=state.audits.length
+  ?state.audits.map(a=>`<div class="item"><div><strong>${a.diff===0?'الجرد مطابق':'فرق '+fmt(Math.abs(a.diff))+' ساعة'}</strong><small>مسجل: ${a.recorded} · فعلي: ${a.actual}<br>${new Date(a.date).toLocaleString('ar-EG')}</small></div></div>`).join('')
+  :'<div class="muted">لم يتم تسجيل جرد بعد.</div>';
+}
+
+function showTab(tab){
+ document.querySelectorAll('main>section[id]').forEach(s=>s.classList.toggle('hidden',s.id!==tab));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='audit')render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+
+function openAdd(box='black',slot=''){
+ const occupied=state.watches.map(w=>w.box+':'+w.slot);
+ const free=b=>Array.from({length:SLOTS},(_,i)=>i+1).filter(i=>!occupied.includes(b+':'+i));
+ const opts=b=>free(b).map(i=>`<option value="${b}|${i}" ${box===b&&String(slot)===String(i)?'selected':''}>${boxLabel(b)} — مكان ${i}</option>`).join('');
+ openModal('إضافة ساعة',`<form id="addForm">
+ <label>اسم الساعة *<input name="name" required placeholder="مثال: ساعة كاسيو فضي"></label>
+ <label>الموديل / وصف مختصر<input name="model" placeholder="اختياري"></label>
+ <div class="row"><label>مكان الساعة *<select name="place" required>${opts('black')}${opts('blue')}${opts('parked')}</select></label><label>سعر الشراء<input name="buy" type="number" min="0" step="0.01" value="0"></label></div>
+ <label>ملاحظات<input name="note" placeholder="اختياري"></label><button class="btn primary" type="submit">حفظ الساعة</button></form>`);
+ document.getElementById('addForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),[b,s]=f.get('place').split('|');
+  if(state.watches.some(w=>w.box===b&&Number(w.slot)===Number(s))){alert('هذا المكان مشغول بالفعل');return}
+  const w={id:state.nextId++,name:f.get('name').trim(),model:f.get('model').trim(),box:b,slot:Number(s),buy:Number(f.get('buy')||0),note:f.get('note').trim(),added:new Date().toISOString()};
+  state.watches.push(w);log('إضافة ساعة',w.name+' — '+slotName(b,w.slot));closeModal();save();
+ };
+}
+
+function openWatch(id){
+ const w=state.watches.find(x=>x.id===id);if(!w)return;
+ openModal('بيانات الساعة',`<div class="panel"><h2>${esc(w.name)}</h2><p class="muted">${esc(w.model||'بدون موديل')}</p><p>المكان: ${slotName(w.box,w.slot)}</p><p>سعر الشراء: ${money(w.buy)}</p><p>ملاحظات: ${esc(w.note||'لا يوجد')}</p><p class="muted">تاريخ الإضافة: ${new Date(w.added).toLocaleString('ar-EG')}</p></div><div class="actions"><button class="btn primary" onclick="sellWatch(${w.id})">تسجيل البيع</button><button class="btn" onclick="moveWatch(${w.id})">نقل لمكان آخر</button><button class="btn danger" onclick="removeWatch(${w.id})">إلغاء التسجيل</button></div><p class="muted">إلغاء التسجيل مخصص لتصحيح إدخال خاطئ، وسيُحفظ في سجل العمليات.</p>`);
+}
+
+function sellWatch(id){
+ const w=state.watches.find(x=>x.id===id);if(!w)return;
+ openModal('تسجيل بيع',`<form id="sellForm"><div class="notice">سيتم إخراج ${esc(w.name)} من المخزون وتسجيل عملية البيع.<br>ملاحظة: المبلغ لن يُضاف إلى الحصالة تلقائياً؛ أضفه يدوياً من قسم «الحصالة» إذا وضعته فيها فعلاً.</div><label>سعر البيع بالجنيه *<input name="price" type="number" min="0" step="0.01" required></label><label>اسم المشتري (اختياري)<input name="buyer"></label><label>ملاحظات<input name="note"></label><button class="btn primary" type="submit">تأكيد البيع</button></form>`);
+ document.getElementById('sellForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),price=Number(f.get('price'));
+  state.sales.unshift({watch:{...w},price,buyer:f.get('buyer'),note:f.get('note'),date:new Date().toISOString()});
+  state.watches=state.watches.filter(x=>x.id!==id);
+  log('بيع ساعة',w.name+' — '+money(price));closeModal();save();
+ };
+}
+
+function moveWatch(id){
+ const w=state.watches.find(x=>x.id===id);if(!w)return;
+ const occupied=state.watches.filter(x=>x.id!==id).map(x=>x.box+':'+x.slot);
+ let options='';
+ for(const b of BOXES)for(let i=1;i<=SLOTS;i++)if(!occupied.includes(b+':'+i))options+=`<option value="${b}|${i}" ${w.box===b&&Number(w.slot)===i?'selected':''}>${boxLabel(b)} — مكان ${i}</option>`;
+ openModal('نقل الساعة',`<form id="moveForm"><label>المكان الجديد<select name="place">${options}</select></label><button class="btn primary">حفظ النقل</button></form>`);
+ document.getElementById('moveForm').onsubmit=e=>{
+  e.preventDefault();
+  const [b,s]=new FormData(e.target).get('place').split('|');
+  const old=slotName(w.box,w.slot);
+  w.box=b;w.slot=Number(s);
+  log('نقل ساعة',w.name+' من '+old+' إلى '+slotName(b,w.slot));closeModal();save();
+ };
+}
+
+function removeWatch(id){
+ const w=state.watches.find(x=>x.id===id);if(!w)return;
+ if(!confirm('تأكيد إلغاء تسجيل الساعة؟ استخدم هذا فقط إذا كان الإدخال خاطئاً.'))return;
+ state.watches=state.watches.filter(x=>x.id!==id);
+ log('تصحيح إدخال','إلغاء تسجيل '+w.name+' من '+slotName(w.box,w.slot));closeModal();save();
+}
+
+/* ===== الحصالة: خزنة أموال ===== */
+function openVaultForm(kind){
+ const isAdd=kind==='add';
+ openModal(isAdd?'إضافة مبلغ للحصالة':'سحب مبلغ من الحصالة',`<form id="vaultForm">
+  <div class="notice ${isAdd?'good':'warn'}">${isAdd?'سجّل المبلغ الذي وضعته فعلياً في الحصالة.':'سجّل المبلغ الذي أخذته من الحصالة.'}<br>الرصيد الحالي: <b>${money(state.vault.balance)}</b></div>
+  <label>المبلغ بالجنيه *<input name="amount" type="number" min="0.01" step="0.01" required></label>
+  <label>ملاحظة (اختياري)<input name="note" placeholder="${isAdd?'مثال: إيداع نقدي':'مثال: مصروف'}"></label>
+  <button class="btn ${isAdd?'primary':'danger'}" type="submit">${isAdd?'تأكيد الإضافة':'تأكيد السحب'}</button>
+ </form>`);
+ document.getElementById('vaultForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const amount=Number(f.get('amount'));
+  if(!(amount>0)){alert('أدخل مبلغاً أكبر من صفر');return}
+  const note=(f.get('note')||'').trim();
+  if(!isAdd&&amount>state.vault.balance){alert('الرصيد غير كافٍ. الرصيد الحالي: '+money(state.vault.balance));return}
+  state.vault.balance=Math.round((state.vault.balance+(isAdd?amount:-amount))*100)/100;
+  state.vault.transactions.unshift({type:isAdd?'add':'out',amount,balance:state.vault.balance,note,date:new Date().toISOString()});
+  log(isAdd?'إضافة مبلغ للحصالة':'سحب مبلغ من الحصالة',money(amount)+(note?' — '+note:'')+' — الرصيد: '+money(state.vault.balance));
+  closeModal();save();
+ };
+}
+
+/* ===== الجرد ===== */
+document.getElementById('auditForm').onsubmit=e=>{
+ e.preventDefault();
+ const ids={black:'actualBlack',blue:'actualBlue',parked:'actualParked'};
+ const actuals=BOXES.map(k=>Number(document.getElementById(ids[k]).value));
+ if(actuals.some(n=>n>SLOTS||n<0)){alert('أدخل رقماً من 0 إلى 12 لكل قسم');return}
+ const details={};BOXES.forEach((k,i)=>details[k]={recorded:state.watches.filter(w=>w.box===k).length,actual:actuals[i]});
+ const recorded=BOXES.reduce((s,k)=>s+details[k].recorded,0);
+ const actual=actuals.reduce((s,x)=>s+x,0);
+ const diff=recorded-actual;
+ state.audits.unshift({recorded,actual,diff,details,date:new Date().toISOString()});
+ log('جرد فعلي',`المسجل ${recorded}، الفعلي ${actual}، الفرق ${diff}`);
+ save();
+ const rows=BOXES.map(k=>`<p>${boxLabel(k)}: مسجل ${details[k].recorded} / فعلي ${details[k].actual}</p>`).join('');
+ document.getElementById('auditResult').innerHTML=`<div class="notice ${diff===0?'good':'warn'}"><b>${diff===0?'الجرد مطابق تماماً ✓':'يوجد اختلاف يحتاج إلى مراجعة'}</b><p>المسجل: ${recorded} ساعة — الموجود فعلياً: ${actual} ساعة</p>${rows}<b>${diff===0?'لا يوجد فرق.':'الفرق: '+Math.abs(diff)+' ساعة '+(diff>0?'أقل من المسجل':'أكثر من المسجل')+'.'}</b></div>`;
+};
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-احتياطية-الساعات.json';a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById('importFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data.watches)||!Array.isArray(data.events))throw Error();
+  if(confirm('استعادة النسخة ستستبدل البيانات الحالية. هل تريد المتابعة؟')){state=migrate(data);save();alert('تمت استعادة النسخة الاحتياطية')}
+ }catch(err){alert('ملف النسخة الاحتياطية غير صالح')}
+ e.target.value='';
+};
+
+render();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
+</body>
+</html>
